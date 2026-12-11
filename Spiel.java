@@ -6,6 +6,7 @@ public class Spiel
     View fenster;
     Welt welt;
     Huhn[] huehner;
+    GuckHuhn guckHuhn;
     Anzeige anzeige;
     Munition munition;
     Fadenkreuz fadenkreuz;
@@ -35,6 +36,7 @@ public class Spiel
             int richtung = (i % 2 == 0) ? 1 : -1;
             huehner[i] = new Huhn(entfernung, richtung, farben[Tools.randomNumber(0, 2)]);
         }
+        guckHuhn = new GuckHuhn(farben[Tools.randomNumber(0, 2)]);
 
         anzeige = new Anzeige(0, 752);
         munition = new Munition(1396, 732);
@@ -85,6 +87,7 @@ public class Spiel
         munition.auffuellen();
         for (int i = 0; i < huehner.length; i++)
             huehner[i].neuStarten();
+        guckHuhn.verstecken();
 
         startZeit = Tools.getStartTime();
         int restZeit = spielzeit;
@@ -114,6 +117,7 @@ public class Spiel
                 if (huehner[i].istRaus())
                     huehner[i].neuStarten();
             }
+            guckHuhn.bewege();
 
             restZeit = spielzeit - (int) vergangen;
             anzeige.aktualisiere(punkte, schuesse, restZeit);
@@ -128,6 +132,14 @@ public class Spiel
         if (!munition.schiessen())
             return;
         schuesse++;
+
+        // Das Guck-Huhn liegt vor allen anderen, deshalb zuerst pruefen
+        if (guckHuhn.trifft(fadenkreuz.gibTreffpunkt()))
+        {
+            guckHuhn.abschiessen();
+            punkte = punkte + guckHuhn.gibPunkte();
+            return;
+        }
 
         for (int i = huehner.length - 1; i >= 0; i--)
         {

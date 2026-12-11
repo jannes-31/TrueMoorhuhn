@@ -13,12 +13,14 @@ STEUERUNG:
 SPIELREGELN:
   90 Sekunden Zeit, 8 Schuss pro Magazin.
   Grosse (nahe) Huehner = 5 Punkte, mittlere = 10, kleine (ferne) = 25.
+  Ab und zu guckt ein Huhn unten aus dem Bild = 15 Punkte.
   Die Huehner werden mit der Zeit schneller.
 
 KLASSEN:
   Spiel       Fenster, Spielschleife, Start-/Endtafel, Pause, Highscore
   Welt        Hintergrund (Himmel, Sonne, Wolken, Berge, Huegel)
   Huhn        Huhn aus Formen, fliegt auf einer Wellenlinie, faellt bei Treffer
+  GuckHuhn    Huhn von vorne, guckt ab und zu unten aus dem Bild
   Fadenkreuz  Zielen mit den Pfeiltasten
   Munition    Patronen unten rechts, Nachladen
   Anzeige     Punkte, Schuesse und Restzeit unten links
