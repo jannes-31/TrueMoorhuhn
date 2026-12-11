@@ -7,10 +7,11 @@ public class Spiel
     Welt welt;
     Huhn[] huehner;
     GuckHuhn guckHuhn;
+    Federn federn;
     Anzeige anzeige;
     Munition munition;
     Fadenkreuz fadenkreuz;
-    Rectangle tafel;
+    Rectangle tafelSchatten, tafelRand, tafel;
     Text titel, zeile1, zeile2, zeile3, pauseText, punkteText;
 
     int punkte, schuesse, treffer, highscore, spielzeit, punkteTextZaehler;
@@ -37,11 +38,14 @@ public class Spiel
             huehner[i] = new Huhn(entfernung, richtung, farben[Tools.randomNumber(0, 2)]);
         }
         guckHuhn = new GuckHuhn(farben[Tools.randomNumber(0, 2)]);
+        federn = new Federn();
 
         anzeige = new Anzeige(0, 752);
         munition = new Munition(1396, 732);
 
-        // Tafel fuer Start und Spielende
+        // Tafel fuer Start und Spielende, mit halbdurchsichtigem Schatten und Holzrahmen
+        tafelSchatten = new Rectangle(312, 214, 1000, 320, new Color(0, 0, 0, 70));
+        tafelRand = new Rectangle(292, 192, 1016, 336, new Color(150, 90, 40));
         tafel = new Rectangle(300, 200, 1000, 320, new Color(255, 250, 230));
         titel = new Text(340, 225, "", Color.red);
         titel.setFontSansSerif(true, 60);
@@ -134,6 +138,7 @@ public class Spiel
                     huehner[i].neuStarten();
             }
             guckHuhn.bewege();
+            federn.bewege();
 
             if (punkteTextZaehler > 0)
             {
@@ -177,11 +182,12 @@ public class Spiel
         }
     }
 
-    // Zaehlt den Treffer und blendet die Punkte ueber dem Fadenkreuz ein
+    // Zaehlt den Treffer, laesst Federn fliegen und blendet die Punkte ueber dem Fadenkreuz ein
     void getroffen(int pPunkte)
     {
         treffer++;
         punkte = punkte + pPunkte;
+        federn.starten(fadenkreuz.gibX(), fadenkreuz.gibY());
         punkteText.setText("+" + pPunkte);
         punkteText.moveTo(fadenkreuz.gibX() + 20, fadenkreuz.gibY() - 70);
         punkteText.setHidden(false);
@@ -223,6 +229,8 @@ public class Spiel
 
     void tafelSichtbar(boolean pSichtbar)
     {
+        tafelSchatten.setHidden(!pSichtbar);
+        tafelRand.setHidden(!pSichtbar);
         tafel.setHidden(!pSichtbar);
         titel.setHidden(!pSichtbar);
         zeile1.setHidden(!pSichtbar);

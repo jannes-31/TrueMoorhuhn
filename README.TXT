@@ -19,9 +19,11 @@ SPIELREGELN:
 
 KLASSEN:
   Spiel       Fenster, Spielschleife, Start-/Endtafel, Pause, Highscore
-  Welt        Hintergrund (Himmel, Sonne, ziehende Wolken, Berge, Huegel)
+  Welt        Hintergrund (Himmel, Sonne mit Strahlen, ziehende Wolken, Berge mit Schnee,
+              Huegel mit Baeumen und Blumen)
   Huhn        Huhn aus Formen, fliegt auf einer Wellenlinie, faellt bei Treffer
   GuckHuhn    Huhn von vorne, guckt ab und zu unten aus dem Bild
+  Federn      Federn fliegen nach einem Treffer auseinander
   Fadenkreuz  Zielen mit den Pfeiltasten, Muendungsblitz beim Schuss
   Munition    Patronen unten rechts, Nachladen
   Anzeige     Punkte, Schuesse und Restzeit unten links
