@@ -5,7 +5,7 @@ public class Huhn
 {
     Sprite huhn;
     Polygon fluegelOben, fluegelUnten;
-    double tempo, fallTempo, welleWinkel, welleHoehe;
+    double grundTempo, tempo, fallTempo, welleWinkel, welleHoehe;
     int richtung, punkte, flugHoehe, flatterZaehler;
     boolean getroffen;
 
@@ -21,21 +21,21 @@ public class Huhn
         if (pEntfernung == 1)
         {
             faktor = 1.3;
-            tempo = 3;
+            grundTempo = 3;
             punkte = 5;
             flugHoehe = 250;
         }
         else if (pEntfernung == 2)
         {
             faktor = 0.85;
-            tempo = 4.5;
+            grundTempo = 4.5;
             punkte = 10;
             flugHoehe = 140;
         }
         else
         {
             faktor = 0.5;
-            tempo = 5;
+            grundTempo = 5;
             punkte = 25;
             flugHoehe = 40;
         }
@@ -125,7 +125,8 @@ public class Huhn
         return huhn.getShapeX() + huhn.getShapeWidth() < 0;
     }
 
-    // Startet ausserhalb des Fensters mit zufaelligem Abstand, damit nicht alle gleichzeitig kommen
+    // Startet ausserhalb des Fensters mit zufaelligem Abstand, damit nicht alle gleichzeitig kommen.
+    // Das Tempo schwankt jedes Mal um bis zu 20 Prozent.
     void neuStarten()
     {
         if (getroffen)
@@ -141,6 +142,7 @@ public class Huhn
         else
             huhn.moveTo(1600 + abstand, neuY);
 
+        tempo = grundTempo * Tools.randomNumber(80, 120) / 100.0;
         welleWinkel = 0;
         welleHoehe = Tools.randomNumber(5, 20) / 10.0;
     }

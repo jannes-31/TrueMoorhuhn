@@ -11,9 +11,9 @@ public class Spiel
     Munition munition;
     Fadenkreuz fadenkreuz;
     Rectangle tafel;
-    Text titel, zeile1, zeile2, pauseText;
+    Text titel, zeile1, zeile2, zeile3, pauseText, punkteText;
 
-    int punkte, schuesse, highscore, spielzeit;
+    int punkte, schuesse, treffer, highscore, spielzeit, punkteTextZaehler;
     long startZeit;
     boolean leertasteVorher;
 
@@ -43,16 +43,23 @@ public class Spiel
 
         // Tafel fuer Start und Spielende
         tafel = new Rectangle(300, 200, 1000, 320, new Color(255, 250, 230));
-        titel = new Text(340, 230, "", Color.red);
+        titel = new Text(340, 225, "", Color.red);
         titel.setFontSansSerif(true, 60);
-        zeile1 = new Text(340, 340, "", Color.black);
+        zeile1 = new Text(340, 320, "", Color.black);
         zeile1.setFontSansSerif(false, 26);
-        zeile2 = new Text(340, 430, "", new Color(0, 120, 0));
-        zeile2.setFontSansSerif(true, 34);
+        zeile2 = new Text(340, 368, "", Color.black);
+        zeile2.setFontSansSerif(false, 26);
+        zeile3 = new Text(340, 440, "", new Color(0, 120, 0));
+        zeile3.setFontSansSerif(true, 34);
 
         pauseText = new Text(560, 330, "Pause - P = weiter", Color.red);
         pauseText.setFontSansSerif(true, 50);
         pauseText.setHidden(true);
+
+        // Punkte steigen nach einem Treffer kurz ueber dem Fadenkreuz auf
+        punkteText = new Text(0, 0, "", new Color(200, 30, 30));
+        punkteText.setFontSansSerif(true, 36);
+        punkteText.setHidden(true);
 
         fadenkreuz = new Fadenkreuz(800, 400);
 
@@ -62,6 +69,7 @@ public class Spiel
 
         tafelZeigen("TrueMoorhuhn",
                     "Pfeiltasten = Zielen,  Leertaste = Schießen,  R = Nachladen,  P = Pause",
+                    "Punkte:  kleines Huhn 25,  mittleres 10,  großes 5,  Guck-Huhn 15",
                     "Enter = Start");
         while (true)
         {
@@ -73,8 +81,12 @@ public class Spiel
                 highscore = punkte;
                 rekord = "Neuer Highscore!";
             }
+            int quote = 0;
+            if (schuesse > 0)
+                quote = treffer * 100 / schuesse;
             tafelZeigen("Zeit um!  " + punkte + " Punkte",
-                        rekord + "   (" + schuesse + " Schüsse)",
+                        rekord,
+                        "Treffer: " + treffer + " von " + schuesse + " Schüssen (" + quote + " %)",
                         "Enter = Neustart");
         }
     }
@@ -83,6 +95,9 @@ public class Spiel
     {
         punkte = 0;
         schuesse = 0;
+        treffer = 0;
+        punkteTextZaehler = 0;
+        punkteText.setHidden(true);
         leertasteVorher = false;
         munition.auffuellen();
         for (int i = 0; i < huehner.length; i++)
@@ -94,6 +109,7 @@ public class Spiel
 
         while (restZeit > 0)
         {
+            welt.bewege();
             fadenkreuz.bewege(fenster);
 
             // Nur beim Druecken schiessen, nicht solange die Taste gehalten wird
@@ -119,6 +135,14 @@ public class Spiel
             }
             guckHuhn.bewege();
 
+            if (punkteTextZaehler > 0)
+            {
+                punkteText.move(0, -1);
+                punkteTextZaehler--;
+                if (punkteTextZaehler == 0)
+                    punkteText.setHidden(true);
+            }
+
             restZeit = spielzeit - (int) vergangen;
             anzeige.aktualisiere(punkte, schuesse, restZeit);
 
@@ -132,12 +156,13 @@ public class Spiel
         if (!munition.schiessen())
             return;
         schuesse++;
+        fadenkreuz.blitzen();
 
         // Das Guck-Huhn liegt vor allen anderen, deshalb zuerst pruefen
         if (guckHuhn.trifft(fadenkreuz.gibTreffpunkt()))
         {
             guckHuhn.abschiessen();
-            punkte = punkte + guckHuhn.gibPunkte();
+            getroffen(guckHuhn.gibPunkte());
             return;
         }
 
@@ -146,10 +171,21 @@ public class Spiel
             if (huehner[i].trifft(fadenkreuz.gibTreffpunkt()))
             {
                 huehner[i].abschiessen();
-                punkte = punkte + huehner[i].gibPunkte();
+                getroffen(huehner[i].gibPunkte());
                 return;
             }
         }
+    }
+
+    // Zaehlt den Treffer und blendet die Punkte ueber dem Fadenkreuz ein
+    void getroffen(int pPunkte)
+    {
+        treffer++;
+        punkte = punkte + pPunkte;
+        punkteText.setText("+" + pPunkte);
+        punkteText.moveTo(fadenkreuz.gibX() + 20, fadenkreuz.gibY() - 70);
+        punkteText.setHidden(false);
+        punkteTextZaehler = 45;
     }
 
     // Wartet, bis P losgelassen, nochmal gedrueckt und wieder losgelassen wird.
@@ -171,11 +207,12 @@ public class Spiel
     }
 
     // Zeigt die Tafel und wartet auf Enter
-    void tafelZeigen(String pTitel, String pZeile1, String pZeile2)
+    void tafelZeigen(String pTitel, String pZeile1, String pZeile2, String pZeile3)
     {
         titel.setText(pTitel);
         zeile1.setText(pZeile1);
         zeile2.setText(pZeile2);
+        zeile3.setText(pZeile3);
         tafelSichtbar(true);
 
         while (!fenster.keyEnterPressed())
@@ -190,5 +227,7 @@ public class Spiel
         titel.setHidden(!pSichtbar);
         zeile1.setHidden(!pSichtbar);
         zeile2.setHidden(!pSichtbar);
+        zeile3.setHidden(!pSichtbar);
+        fadenkreuz.sichtbar(!pSichtbar);
     }
 }

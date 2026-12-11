@@ -8,6 +8,7 @@ public class Welt
     Polygon berg1, berg2, berg3, berg4;
     Ellipse huegel1, huegel2, huegel3;
     Rectangle boden;
+    Sprite[] wolken;
     Color grasFarbe1, grasFarbe2, grasFarbe3, bergFarbe1, bergFarbe2, wolkenFarbe;
 
     Welt()
@@ -32,10 +33,11 @@ public class Welt
         sonneAussen = new Circle(780, 330, 120, new Color(250, 225, 50));
         sonneInnen = new Circle(830, 380, 70, new Color(255, 240, 120));
 
-        wolke(120, 240, 600);
-        wolke(980, 110, 520);
-        wolke(30, 470, 330);
-        wolke(1080, 450, 400);
+        wolken = new Sprite[4];
+        wolken[0] = wolke(120, 240, 600);
+        wolken[1] = wolke(980, 110, 520);
+        wolken[2] = wolke(30, 470, 330);
+        wolken[3] = wolke(1080, 450, 400);
 
         // Berge
         berg1 = new Polygon(0, 700, bergFarbe1);
@@ -71,12 +73,24 @@ public class Welt
         boden = new Rectangle(0, 760, 1600, 40, grasFarbe1);
     }
 
-    void wolke(double pX, double pY, double pBreite)
+    Sprite wolke(double pX, double pY, double pBreite)
     {
         double h = pBreite / 4;
-        new Ellipse(pX, pY + h * 0.6, pBreite, h * 0.8, wolkenFarbe);
-        new Circle(pX + pBreite * 0.15, pY + h * 0.2, h * 0.5, wolkenFarbe);
-        new Circle(pX + pBreite * 0.35, pY - h * 0.3, h * 0.75, wolkenFarbe);
-        new Circle(pX + pBreite * 0.6, pY, h * 0.6, wolkenFarbe);
+        Sprite wolke = new Sprite(new Ellipse(pX, pY + h * 0.6, pBreite, h * 0.8, wolkenFarbe));
+        wolke.add(new Circle(pX + pBreite * 0.15, pY + h * 0.2, h * 0.5, wolkenFarbe));
+        wolke.add(new Circle(pX + pBreite * 0.35, pY - h * 0.3, h * 0.75, wolkenFarbe));
+        wolke.add(new Circle(pX + pBreite * 0.6, pY, h * 0.6, wolkenFarbe));
+        return wolke;
+    }
+
+    // Die Wolken ziehen langsam nach rechts, kleine Wolken langsamer als grosse
+    void bewege()
+    {
+        for (int i = 0; i < wolken.length; i++)
+        {
+            wolken[i].move(wolken[i].getShapeWidth() / 1500, 0);
+            if (wolken[i].getShapeX() > 1600)
+                wolken[i].moveTo(-wolken[i].getShapeWidth(), wolken[i].getShapeY());
+        }
     }
 }
