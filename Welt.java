@@ -158,6 +158,27 @@ public class Welt
         new Circle(pX - 4, pY - 4, 4, new Color(250, 200, 30));
     }
 
+    // pAnteil = 0 (Mittag) bis 1 (Abend): Der Himmel faerbt sich abendlich
+    // und die Sonne wird orange und geht hinter den Bergen unter
+    void tageszeit(double pAnteil)
+    {
+        for (int i = 0; i < himmel.length; i++)
+        {
+            int r = (int) (105 + i * 4 + (i * 4 - 10) * pAnteil);
+            int g = (int) (200 + i + (i * 2 - 95) * pAnteil);
+            int b = (int) (230 - i - (i * 3 + 45) * pAnteil);
+            himmel[i].setColor(new Color(r, g, b));
+        }
+
+        sonneAussen.setColor(new Color(250, (int) (225 - 75 * pAnteil), 50));
+        sonneInnen.setColor(new Color(255, (int) (240 - 60 * pAnteil), (int) (120 - 40 * pAnteil)));
+
+        double dy = 330 + 220 * pAnteil - sonneAussen.getShapeY();
+        sonneAussen.move(0, dy);
+        sonneInnen.move(0, dy);
+        strahlen.move(0, dy);
+    }
+
     // Die Wolken ziehen langsam nach rechts, kleine Wolken langsamer als grosse.
     // Der Strahlenkranz der Sonne dreht sich.
     void bewege()

@@ -6,16 +6,18 @@ public class Huhn
     Sprite huhn;
     Polygon fluegelOben, fluegelUnten;
     double grundTempo, tempo, fallTempo, welleWinkel, welleHoehe;
-    int richtung, punkte, flugHoehe, flatterZaehler;
+    int richtung, punkte, flugHoehe, maxAbstand, flatterZaehler;
     boolean getroffen;
 
-    // pEntfernung: 1 = nah (gross, langsam), 2 = mittel, 3 = fern (klein, schnell, hoch)
+    // pEntfernung: 1 = nah (gross, langsam), 2 = mittel, 3 = fern (klein, schnell, hoch),
+    //              4 = goldenes Bonus-Huhn (klein, sehr schnell, kommt nur selten)
     // pRichtung: 1 = fliegt nach rechts, -1 = fliegt nach links (dann wird gespiegelt)
     Huhn(int pEntfernung, int pRichtung, Color pFarbe)
     {
         richtung = pRichtung;
         getroffen = false;
         flatterZaehler = 0;
+        maxAbstand = 1500;
         double faktor;
 
         if (pEntfernung == 1)
@@ -32,12 +34,20 @@ public class Huhn
             punkte = 10;
             flugHoehe = 140;
         }
-        else
+        else if (pEntfernung == 3)
         {
             faktor = 0.5;
             grundTempo = 5;
             punkte = 25;
             flugHoehe = 40;
+        }
+        else
+        {
+            faktor = 0.6;
+            grundTempo = 8;
+            punkte = 50;
+            flugHoehe = 30;
+            maxAbstand = 8000;
         }
 
         Color dunkel = pFarbe.darker();
@@ -136,7 +146,7 @@ public class Huhn
         }
 
         int neuY = Tools.randomNumber(flugHoehe, flugHoehe + 250);
-        int abstand = Tools.randomNumber(0, 1500);
+        int abstand = Tools.randomNumber(0, maxAbstand);
         if (richtung == 1)
             huhn.moveTo(-huhn.getShapeWidth() - abstand, neuY);
         else
@@ -152,10 +162,15 @@ public class Huhn
         return punkte;
     }
 
-    // Ein Huhn, das schon faellt, kann nicht nochmal getroffen werden
+    // Ein Huhn, das schon faellt, kann nicht nochmal getroffen werden.
+    // SaS legt die Formen eines Sprites so zusammen, dass sich ueberlappende Flaechen aufheben
+    // (z. B. Fluegel auf dem Koerper). Deshalb zaehlt zusaetzlich die Ellipse in der Mitte des Huhns.
     boolean trifft(Circle pTreffpunkt)
     {
-        return !getroffen && huhn.intersects(pTreffpunkt);
+        double dx = (pTreffpunkt.getCenterX() - huhn.getCenterX()) / (huhn.getShapeWidth() / 2);
+        double dy = (pTreffpunkt.getCenterY() - huhn.getCenterY()) / (huhn.getShapeHeight() / 2);
+        boolean inDerMitte = dx * dx + dy * dy <= 0.6;
+        return !getroffen && (inDerMitte || huhn.intersects(pTreffpunkt));
     }
 
     void abschiessen()
