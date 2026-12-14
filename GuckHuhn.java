@@ -101,10 +101,15 @@ public class GuckHuhn
         return punkte;
     }
 
-    // Nur treffbar, solange es zu sehen ist und noch nicht getroffen wurde
+    // Nur treffbar, solange es zu sehen ist und noch nicht getroffen wurde.
+    // Wie beim Huhn zaehlt zusaetzlich die Ellipse in der Mitte, weil sich in SaS
+    // ueberlappende Formen eines Sprites aufheben (z. B. Bauch auf Koerper).
     boolean trifft(Circle pTreffpunkt)
     {
-        return phase != 0 && !getroffen && huhn.intersects(pTreffpunkt);
+        double dx = (pTreffpunkt.getCenterX() - huhn.getCenterX()) / (huhn.getShapeWidth() / 2);
+        double dy = (pTreffpunkt.getCenterY() - huhn.getCenterY()) / (huhn.getShapeHeight() / 2);
+        boolean inDerMitte = dx * dx + dy * dy <= 0.6;
+        return phase != 0 && !getroffen && (inDerMitte || huhn.intersects(pTreffpunkt));
     }
 
     void abschiessen()

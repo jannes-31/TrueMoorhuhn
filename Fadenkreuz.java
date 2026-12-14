@@ -4,13 +4,19 @@ import java.awt.Color;
 public class Fadenkreuz
 {
     Sprite kreuz;
-    Circle treffpunkt;
-    int tempo;
+    Circle treffpunkt, blitz;
+    double tempo;
+    int blitzZaehler;
 
     // pX, pY = Mitte des Fadenkreuzes
     Fadenkreuz(double pX, double pY)
     {
-        tempo = 8;
+        tempo = 3;
+        blitzZaehler = 0;
+
+        // Muendungsblitz beim Schiessen, liegt unter dem Fadenkreuz
+        blitz = new Circle(pX - 20, pY - 20, 20, new Color(255, 200, 40));
+        blitz.setHidden(true);
 
         kreuz = new Sprite(ring(pX, pY, 32, 28));
         kreuz.add(ring(pX, pY, 14, 11));
@@ -38,6 +44,7 @@ public class Fadenkreuz
         return p;
     }
 
+    // Faehrt langsam an, damit man genau zielen kann, und wird beim Gedrueckthalten schneller
     void bewege(View pFenster)
     {
         double dx = 0;
@@ -52,8 +59,39 @@ public class Fadenkreuz
         if (pFenster.keyDownPressed() && gibY() < 800)
             dy = tempo;
 
+        if (dx != 0 || dy != 0)
+        {
+            if (tempo < 10)
+                tempo = tempo + 0.25;
+        }
+        else
+            tempo = 3;
+
         kreuz.move(dx, dy);
         treffpunkt.move(dx, dy);
+        blitz.move(dx, dy);
+
+        if (blitzZaehler > 0)
+        {
+            blitzZaehler--;
+            if (blitzZaehler == 0)
+                blitz.setHidden(true);
+        }
+    }
+
+    // Zeigt den Muendungsblitz fuer 4 Frames
+    void blitzen()
+    {
+        blitz.setHidden(false);
+        blitzZaehler = 4;
+    }
+
+    // Auf Start- und Endtafel wird das Fadenkreuz ausgeblendet
+    void sichtbar(boolean pSichtbar)
+    {
+        kreuz.setHidden(!pSichtbar);
+        treffpunkt.setHidden(!pSichtbar);
+        blitz.setHidden(true);
     }
 
     double gibX()
